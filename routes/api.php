@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Route;
 Route::post('login', [AuthController::class, 'login']);
 Route::post('register', [AuthController::class, 'register']);
 
-// Katalog UMKM - Kategori Publik (Read-Only)
+// Katalog UMKM - Publik (Read-Only)
 Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{product}', [ProductController::class, 'show']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
@@ -22,11 +24,6 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Katalog UMKM - Produk (Token Abilities + Ownership)
-    Route::middleware('abilities:products:read')->group(function () {
-        Route::get('/products', [ProductController::class, 'index']);
-        Route::get('/products/{product}', [ProductController::class, 'show']);
-    });
-
     Route::middleware('abilities:products:create')->group(function () {
         Route::post('/products', [ProductController::class, 'store']);
     });

@@ -8,6 +8,7 @@ use App\Support\ProductOwnership;
 use App\Trait\EnsureProductOwnerTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -52,7 +53,13 @@ class ProductController extends Controller
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'image' => ['nullable', 'string', 'max:255'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('image_file')) {
+            $validated['image'] = $this->storeUploadedImage($request);
+        }
+        unset($validated['image_file']);
 
         $validated['user_id'] = $request->user()->id;
 
@@ -102,7 +109,13 @@ class ProductController extends Controller
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'image' => ['nullable', 'string', 'max:255'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('image_file')) {
+            $validated['image'] = $this->storeUploadedImage($request);
+        }
+        unset($validated['image_file']);
 
         $product->update($validated);
         $product->load(['category:id,name', 'user:id,name']);
@@ -124,5 +137,19 @@ class ProductController extends Controller
             'success' => true,
             'message' => 'Produk berhasil dihapus.',
         ]);
+    }
+
+    private function storeUploadedImage(Request $request): string
+    {
+        $file = $request->file('image_file');
+        $dir = public_path('uploads/products');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+
+        return '/uploads/products/'.$filename;
     }
 }

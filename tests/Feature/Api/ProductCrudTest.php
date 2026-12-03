@@ -9,7 +9,8 @@ use Laravel\Sanctum\Sanctum;
 uses(LazilyRefreshDatabase::class);
 
 it('menolak akses produk tanpa token atau tanpa ability yang sesuai', function () {
-    $this->getJson('/api/products')->assertUnauthorized();
+    $this->getJson('/api/products')->assertOk();
+    $this->postJson('/api/products', [])->assertUnauthorized();
 
     $user = User::factory()->create(['role' => 'umkm']);
     Sanctum::actingAs($user, ['products:read']);

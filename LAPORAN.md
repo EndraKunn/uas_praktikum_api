@@ -24,11 +24,18 @@ composer install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
-php artisan migrate
+php artisan migrate --seed
 php artisan serve
 ```
 
-Dokumentasi API interaktif (OpenAPI/Scramble) dapat diakses melalui `http://localhost:8000/docs/api`.
+Dokumentasi API interaktif (OpenAPI/Scramble) dapat diakses melalui `http://localhost:8000/docs/api`, dan antarmuka dashboard Liquid Glass melalui `http://localhost:8000`.
+
+### Akun Demo (Hasil Seeder)
+| Role | Email | Password | Akses Utama |
+| :--- | :--- | :--- | :--- |
+| `admin` | `admin@umkm.id` | `password123` | Kelola kategori & seluruh produk |
+| `umkm` | `umkm@umkm.id` | `password123` | Kelola produk milik sendiri |
+| `umkm` | `umkm2@umkm.id` | `password123` | Uji penolakan otorisasi (`403`) antar pemilik |
 
 ---
 
